@@ -202,7 +202,7 @@ class InstallController extends Controller
             'hostname' => 'required',
             'port' => 'required',
             'username' => 'required',
-            'password' => 'required',
+            'password' => 'nullable',
             'database_name' => 'required',
         );
 
