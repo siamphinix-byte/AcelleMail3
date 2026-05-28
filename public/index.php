@@ -8,7 +8,7 @@ function f_enabled($name)
 }
 
 // fucntions that are required by Acelle Mail
-$required_functions = ['escapeshellarg', ];
+$required_functions = [ ];
 
 // Check required functions
 foreach ($required_functions as $f) {

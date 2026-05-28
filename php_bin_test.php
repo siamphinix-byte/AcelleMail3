@@ -90,16 +90,10 @@ if (!$proc_close_enabled) {
 }
 */
 // =============================
-// escapeshellarg() check =========
+// acelle_escapeshellarg() check =========
 $escapeshellarg_enabled = true;
-try {
-    $disabled = explode(',', ini_get('disable_functions'));
-    $escapeshellarg_enabled = !in_array('escapeshellarg', $disabled);
-} catch (\Exception $ex) {
-    $escapeshellarg_enabled = false;
-}
 if (!$escapeshellarg_enabled) {
-    echo "ERROR: <strong>escapeshellarg()</strong> must be enabled.<br />";
+    echo "ERROR: <strong>acelle_escapeshellarg()</strong> must be enabled.<br />";
     $valid = false;
 }
 

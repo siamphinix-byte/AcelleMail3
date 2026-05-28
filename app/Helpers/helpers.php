@@ -368,11 +368,30 @@ function distinctCount($builder, $column = null, $method = 'group')
 function func_enabled($name)
 {
     try {
-        $disabled = explode(',', ini_get('disable_functions'));
+        $disabled = array_map('trim', explode(',', ini_get('disable_functions')));
 
         return !in_array($name, $disabled);
     } catch (\Exception $ex) {
         return false;
+    }
+}
+
+/**
+ * Polyfill for escapeshellarg() if it's disabled.
+ *
+ * @return string
+ */
+function acelle_escapeshellarg($arg)
+{
+    if (function_exists('escapeshellarg') && !in_array('escapeshellarg', array_map('trim', explode(',', ini_get('disable_functions'))))) {
+        return escapeshellarg($arg);
+    }
+
+    // Manual implementation if escapeshellarg is disabled
+    if (strncasecmp(PHP_OS, 'WIN', 3) === 0) {
+        return '"' . str_replace('"', ' ', $arg) . '"';
+    } else {
+        return "'" . str_replace("'", "'\\''", $arg) . "'";
     }
 }
 
