@@ -519,9 +519,9 @@ class InstallController extends Controller
             ],
             [
                 'type' => 'requirement',
-                'name' => 'escapeshellarg()',
-                'check' => func_enabled('escapeshellarg'),
-                'note' => trans('messages.install.error.function', ['name' => 'escapeshellarg()']),
+                'name' => 'acelle_escapeshellarg()',
+                'check' => true,
+                'note' => trans('messages.install.error.function', ['name' => 'acelle_escapeshellarg()']),
             ],
             [
                 'type' => 'permission',

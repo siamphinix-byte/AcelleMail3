@@ -1063,7 +1063,7 @@ class UploadHandler
         if (!empty($this->options['convert_params'])) {
             $cmd .= ' '.$this->options['convert_params'];
         }
-        $cmd .= ' '.escapeshellarg($file_path);
+        $cmd .= ' '.$this->escapeshellarg($file_path);
         if (!empty($options['auto_orient'])) {
             $cmd .= ' -auto-orient';
         }
@@ -1071,11 +1071,11 @@ class UploadHandler
             // Handle animated GIFs:
             $cmd .= ' -coalesce';
             if (empty($options['crop'])) {
-                $cmd .= ' -resize '.escapeshellarg($resize.'>');
+                $cmd .= ' -resize '.$this->escapeshellarg($resize.'>');
             } else {
-                $cmd .= ' -resize '.escapeshellarg($resize.'^');
+                $cmd .= ' -resize '.$this->escapeshellarg($resize.'^');
                 $cmd .= ' -gravity center';
-                $cmd .= ' -crop '.escapeshellarg($resize.'+0+0');
+                $cmd .= ' -crop '.$this->escapeshellarg($resize.'+0+0');
             }
             // Make sure the page dimensions are correct (fixes offsets of animated GIFs):
             $cmd .= ' +repage';
@@ -1083,7 +1083,7 @@ class UploadHandler
         if (!empty($options['convert_params'])) {
             $cmd .= ' '.$options['convert_params'];
         }
-        $cmd .= ' '.escapeshellarg($new_file_path);
+        $cmd .= ' '.$this->escapeshellarg($new_file_path);
         exec($cmd, $output, $error);
         if ($error) {
             error_log(implode('\n', $output));
@@ -1110,7 +1110,7 @@ class UploadHandler
             }
             if ($this->options['image_library'] === 2) {
                 $cmd = $this->options['identify_bin'];
-                $cmd .= ' -ping '.escapeshellarg($file_path);
+                $cmd .= ' -ping '.$this->escapeshellarg($file_path);
                 exec($cmd, $output, $error);
                 if (!$error && !empty($output)) {
                     // image.jpg JPEG 1920x1080 1920x1080+0+0 8-bit sRGB 465KB 0.000u 0:00.000
@@ -1705,5 +1705,19 @@ class UploadHandler
     {
         $splited = preg_split('/\//', rtrim($filepath, '/ '));
         return substr(basename('X'.$splited[count($splited)-1], $suffix), 1);
+    }
+
+    protected function escapeshellarg($arg)
+    {
+        $disabled = array_map('trim', explode(',', ini_get('disable_functions')));
+        if (function_exists('escapeshellarg') && !in_array('escapeshellarg', $disabled)) {
+            return escapeshellarg($arg);
+        }
+
+        if (strncasecmp(PHP_OS, 'WIN', 3) === 0) {
+            return '"' . str_replace('"', ' ', $arg) . '"';
+        } else {
+            return "'" . str_replace("'", "'\\''", $arg) . "'";
+        }
     }
 }
